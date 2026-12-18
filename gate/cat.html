@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🐈</title>
+<style>
+body{margin:0;display:grid;place-items:center;min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 50% 54%,#29203e,#100e1a 65%);overflow:hidden}
+#cat{width:min(88vw,64vh,445px);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline:none}
+#keys{position:fixed;top:50%;left:50%;width:1px;opacity:0;pointer-events:none;font-size:16px}
+g{transform-origin:160px 210px}
+.dance{animation:sway 1.15s ease-in-out infinite}
+.face{transform-origin:160px 140px;animation:bop .575s ease-in-out infinite alternate}
+.arm{transform-origin:120px 170px;animation:wave .575s ease-in-out infinite alternate}
+.right{animation-direction:alternate-reverse}
+.tail{transform-origin:192px 230px;animation:wave 1.15s ease-in-out infinite alternate}
+.note{animation:float 1.15s infinite ease-out;transform-origin:center}
+@keyframes sway{0%,100%{transform:translateX(-11px) rotate(-8deg)}25%,75%{transform:translateY(8px)}50%{transform:translateX(11px) rotate(8deg)}}
+@keyframes wave{from{transform:rotate(-25deg)}to{transform:rotate(22deg)}}
+@keyframes bop{from{transform:rotate(9deg)}to{transform:rotate(-9deg) translateY(6px)}}
+@keyframes float{from{opacity:0;transform:translateY(18px)}45%{opacity:1}to{opacity:0;transform:translateY(-28px)}}
+@media(prefers-reduced-motion:reduce){svg *{animation:none!important}}
+</style>
+<body>
+<svg id="cat" viewBox="0 0 320 320" role="img" aria-label="Tańczący kot">
+<ellipse cx="160" cy="272" rx="98" ry="10" fill="#100c1e"/>
+<g fill="#9cf9df" font-size="35" font-family="sans-serif">
+<text class="note" x="30" y="106">♪</text><text class="note" style="animation-delay:-.57s" fill="#ff91b4" x="248" y="85">♫</text>
+<path d="M75 41l3 9 8 3-8 3-3 9-3-9-8-3 8-3ZM269 210l3 9 8 3-8 3-3 9-3-9-8-3 8-3Z"/>
+</g>
+<g stroke="#21152a" stroke-linecap="round" stroke-linejoin="round" stroke-width="5" fill="#ffad52">
+<g class="dance">
+<g class="tail"><path d="M188 226Q258 249 250 190" fill="none" stroke-width="26"/><path d="M188 226Q258 249 250 190" fill="none" stroke="#ffad52" stroke-width="17"/><path d="M250 199l0-10" stroke="#fff1d2" stroke-width="17"/></g>
+<path d="M122 207l-7 39q-27 21 5 21h13l21-41M198 207l7 39q27 21-5 21h-13l-21-41"/>
+<g class="arm"><path d="M133 158Q96 162 82 128C67 107 45 131 62 151Q85 192 129 190"/></g>
+<g transform="translate(320 0) scale(-1 1)"><g class="arm right"><path d="M133 158Q96 162 82 128C67 107 45 131 62 151Q85 192 129 190"/></g></g>
+<path d="M129 141Q69 244 160 241Q251 244 191 141Z"/>
+<ellipse cx="160" cy="204" rx="31" ry="32" fill="#fff1d2" stroke="none"/>
+<g class="face">
+<path d="M92 109L95 54Q96 46 106 52L139 74Q160 69 181 74L214 52Q224 46 225 54L228 109C257 186 63 186 92 109Z"/>
+<path fill="#ff8589" stroke="none" d="M105 91L106 65L127 79ZM215 91L214 65L193 79Z"/>
+<path stroke="#db6a35" stroke-width="8" d="M146 79l3 9m11-11v16m14-14-3 9"/>
+<ellipse cx="160" cy="139" rx="32" ry="18" stroke="none" fill="#fff1d2"/>
+<path fill="none" d="M115 119q10-16 20 0m50 0q10-16 20 0M144 137q8 11 16-2q8 13 16 2M157 131h6l-3 3Z"/>
+<path stroke="#f77e72" stroke-width="7" d="M113 132h9m76 0h9"/>
+<path fill="#8ff6df" d="M160 167q-38-25-27 14l27-9 27 9q11-39-27-14Z"/>
+</g></g></g></svg>
+<input id="keys" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" tabindex="-1" aria-label="Hasło" enterkeyhint="go">
+<script>
+(()=>{
+const box=__BOX__;
+const cat=document.querySelector('#cat'), field=document.querySelector('#keys');
+const cryptoAPI=crypto.subtle, bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+// Cosmetic screen only. The published document is readable without a password.
+const cache='ranking.session.v1';
+let timer, hold, armed=false, version=0;
+function show(){
+  const html=new TextDecoder().decode(bytes(box.data));
+  try{sessionStorage.setItem(cache,'open')}catch{}
+  field.value=''; field.blur();
+  document.open(); document.write(html); document.close();
+}
+async function check(){
+  clearTimeout(timer);
+  const attempt=++version;
+  const password=field.value;
+  if(!password)return;
+  try{
+    const base=await cryptoAPI.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
+    const bits=await cryptoAPI.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:bytes('dZlIEPdCcZuF7JItTVYENg==')},base,256);
+    if(btoa(String.fromCharCode(...new Uint8Array(bits)))!=='JlA4Qk5nGh6lbQR3N6YwUObQY5PyA7GCf71UlYt6cco=') throw Error();
+    if(version===attempt)show();
+  }catch{
+    if(version===attempt){
+      field.value='';
+      cat.animate([{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'none'}],{duration:160,iterations:2});
+    }
+  }
+}
+function changed(){
+  version++; clearTimeout(timer);
+  timer=setTimeout(()=>{field.value='';version++},30000);
+}
+field.oninput=changed;
+document.onkeydown=e=>{
+  if(e.key==='Enter'){e.preventDefault();check();return}
+  if(e.key==='Escape'){field.value='';changed();field.blur();return}
+  if(e.target===field||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(e.key==='Backspace')field.value=field.value.slice(0,-1);
+  else if(e.key.length===1)field.value+=e.key;
+  else return;
+  e.preventDefault();changed();
+};
+document.onpaste=e=>{
+  if(e.target!==field){field.value=e.clipboardData.getData('text');changed();e.preventDefault()}
+};
+cat.oncontextmenu=e=>e.preventDefault();
+cat.addEventListener('touchstart',e=>{
+  clearTimeout(hold); armed=false;
+  if(e.touches.length===1)hold=setTimeout(()=>{
+    armed=true;
+    cat.animate([{transform:'scale(1.09)'},{transform:'none'}],260);
+  },2000);
+},{passive:true});
+cat.addEventListener('touchcancel',()=>{clearTimeout(hold);armed=false});
+cat.addEventListener('touchend',e=>{
+  clearTimeout(hold);
+  if(armed){e.preventDefault();armed=false;field.focus({preventScroll:true})}
+},{passive:false});
+try{if(sessionStorage.getItem(cache)==='open')show()}catch{}
+})();
+</script>
+</body></html>

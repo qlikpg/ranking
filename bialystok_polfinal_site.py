@@ -1,5 +1,6 @@
 import json
 import sys
+import base64
 from html import escape
 from pathlib import Path
 
@@ -1453,6 +1454,11 @@ def write_site(ranking, starts, events):
     OUTPUT_FILE.write_text(build_html(ranking, starts, events), encoding="utf-8")
     HIDDEN_ANALYSIS_FILE.write_text(build_hidden_analysis_html(starts), encoding="utf-8")
     (OUTPUT_DIR / "historia-wynikow.html").write_text(build_history_html(starts), encoding="utf-8")
+    # Cosmetic only. Base64 keeps page markup inert until the cat screen is dismissed.
+    template = Path(__file__).with_name("gate").joinpath("cat.html").read_text(encoding="utf-8")
+    for page in (OUTPUT_FILE, HIDDEN_ANALYSIS_FILE, OUTPUT_DIR / "historia-wynikow.html"):
+        payload = base64.b64encode(page.read_bytes()).decode("ascii")
+        page.write_text(template.replace("__BOX__", json.dumps({"data": payload})), encoding="utf-8")
     print("Zapisano stronę:", OUTPUT_FILE)
     print("Zapisano ukryty moduł:", HIDDEN_ANALYSIS_FILE)
 
